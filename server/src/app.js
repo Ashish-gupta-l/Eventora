@@ -14,4 +14,10 @@ app.use(express.urlencoded({extended:true, limit: "16kb"}))   //html form se aan
 app.use(express.static("public"))   //Public folder ki static files ko directly browser mein accessible banana.
 
 
+//import
+import userRouter from "./routes/user.routes.js"
+
+//decleare
+app.use("/api/v1/user", userRouter);
+
 export {app} 

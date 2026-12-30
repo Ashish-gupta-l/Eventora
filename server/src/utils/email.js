@@ -30,8 +30,11 @@ const sendOtpEmail = async (email, otp, type) => {
                 <p>This OTP is valid for 5 minutes.</p>
                 <p>${msg}</p>`
         });
+
+        return true; // return karna jaruri hai nhi to ye function undefined return karega aur email send hone ke baad bhi error throw karega.
     } catch (error) {
-        throw new Error("Error sending OTP email:", error);
+        console.error("Error sending OTP email:", error);
+        throw error;
     }
 }
 
@@ -48,8 +51,10 @@ const sendBooking = async (email, Username, eventTitle) => {
                 <p>Your booking for the event <strong>${eventTitle}</strong> is successfully confirmed.</p>
                 <p>Thank you for choosing Eventora.</p>`
         });
+        return true;
     } catch (error) {
-        throw new Error("Error sending booking confirmation email:", error);
+        console.error("Error sending booking confirmation email:", error);
+        throw error;
     }
 }
 
