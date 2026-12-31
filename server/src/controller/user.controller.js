@@ -1,4 +1,4 @@
-import { User } from "../model/User.model.js";
+import { User } from "../model/user.model.js";
 import{ randomInt} from "crypto"
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendOtpEmail } from "../utils/email.js";
@@ -67,7 +67,9 @@ const registerUser = asyncHandler(async (req, res)=>{
       if(!otpCreate){
         throw new ApiError(500, "Error creating OTP");
       }
-
+      console.log(`receiver: ${email}`);
+      console.log(`owner: ${process.env.EMAIL_USER}`);
+      
       const emailSent = await sendOtpEmail(email, otp, "account_verification");
       if(!emailSent){
         console.log(`${email}`);
@@ -132,7 +134,7 @@ const loginUser = asyncHandler(async (req, res)=>{
   return res.status(200)
   .cookie("refreshToken", refreshToken, options)
   .cookie("accessToken", accessToken, options)
-  .json(new ApiResponse(200, {user:loggedInUser, accessToken, refreshToken}, "User logged in successfully"));
+  .json(new ApiResponse(200, {user:loggedInUser}, "User logged in successfully"));
 })
 
 const verifyOtp = asyncHandler(async (req,res)=>{
@@ -153,20 +155,8 @@ const verifyOtp = asyncHandler(async (req,res)=>{
 
   await Otp.deleteMany({email, action: "account_verification"});
 
-  
-  const {accessToken, refreshToken} = await generateAccessAndRefreshToken(user._id, user.role);
-
-  const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
-  const options = {
-    httpOnly: true,
-    secure: true,
-    sameSite: "strict"
-  }
-
   return res.status(200)
-  .cookie("refreshToken", refreshToken, options)
-  .cookie("accessToken", accessToken, options)
-  .json(new ApiResponse(200, {user:loggedInUser, accessToken, refreshToken}, "otp verified successfully, user logged in successfully"));
+  .json(new ApiResponse(200, {user:user}, "otp verified successfully"));
 })
 
 export { 
